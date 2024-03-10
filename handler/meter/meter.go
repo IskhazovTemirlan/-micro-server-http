@@ -16,7 +16,6 @@ import (
 )
 
 const (
-	contentTypeHeader     = "Content-Type"
 	contentEncodingHeader = "Content-Encoding"
 	acceptEncodingHeader  = "Accept-Encoding"
 )

@@ -107,7 +107,7 @@ func (h *Handler) Metrics(ctx context.Context, req *codecpb.Frame, rsp *codecpb.
 		return nil
 	}
 
-	w.Write(rsp.Data)
+	rsp.Data = buf.Bytes()
 
 	return nil
 }

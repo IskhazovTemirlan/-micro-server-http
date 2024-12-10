@@ -69,7 +69,7 @@ func getRspHeader(ctx context.Context) http.Header {
 
 // GetRspCode used internally by generated http server handler
 func GetRspCode(ctx context.Context) int {
-	var code int
+	code := int(200)
 	if rsp, ok := ctx.Value(rspCodeKey{}).(*rspCodeVal); ok {
 		code = rsp.code
 	}
@@ -86,8 +86,13 @@ func Middleware(mw ...func(http.Handler) http.Handler) options.Option {
 type serverKey struct{}
 
 // HTTPServer provide ability to pass *http.Server
+<<<<<<< HEAD
 func HTTPServer(hs *http.Server) options.Option {
 	return options.ContextOption(serverKey{}, hs)
+=======
+func HTTPServer(hs *http.Server) server.Option {
+	return server.SetOption(serverKey{}, hs)
+>>>>>>> rem/v3
 }
 
 type errorHandler func(ctx context.Context, s interface{}, w http.ResponseWriter, r *http.Request, err error, status int)
@@ -138,6 +143,13 @@ type registerRPCHandlerKey struct{}
 // RegisterRPCHandler registers compatibility endpoints with /ServiceName.ServiceEndpoint method POST
 func RegisterRPCHandler(b bool) options.Option {
 	return options.ContextOption(registerRPCHandlerKey{}, b)
+}
+
+type registerCORSHandlerKey struct{}
+
+// RegisterCORSHandler registers cors endpoints with /ServiceName.ServiceEndpoint method POPTIONSOST
+func RegisterCORSHandler(b bool) server.HandlerOption {
+	return server.SetHandlerOption(registerCORSHandlerKey{}, b)
 }
 
 type handlerEndpointsKey struct{}

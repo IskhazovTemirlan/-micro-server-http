@@ -1,7 +1,12 @@
 syntax = "proto3";
 
+<<<<<<< HEAD
 package micro.server.http.v4.handler.meter;
 option go_package = "go.unistack.org/micro-server-http/v4/handler/meter;meter";
+=======
+package micro.server.http.v3.handler.meter;
+option go_package = "go.unistack.org/micro-server-http/v3/handler/meter;meter_handler";
+>>>>>>> rem/v3
 
 import "api/annotations.proto";
 import "openapiv3/annotations.proto";

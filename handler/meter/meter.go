@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 package meter // import "go.unistack.org/micro-server-http/v4/handler/meter"
+=======
+package meter_handler
+>>>>>>> rem/v3
 
 import (
 	"bytes"
@@ -8,11 +12,18 @@ import (
 	"strings"
 	"sync"
 
+<<<<<<< HEAD
 	codecpb "go.unistack.org/micro-proto/v4/codec"
 	"go.unistack.org/micro/v4/logger"
 	"go.unistack.org/micro/v4/metadata"
 	"go.unistack.org/micro/v4/meter"
 	"go.unistack.org/micro/v4/options"
+=======
+	codecpb "go.unistack.org/micro-proto/v3/codec"
+	"go.unistack.org/micro/v3/logger"
+	"go.unistack.org/micro/v3/metadata"
+	"go.unistack.org/micro/v3/meter"
+>>>>>>> rem/v3
 )
 
 const (
@@ -36,7 +47,7 @@ var bufPool = sync.Pool{
 var _ MeterServiceServer = (*Handler)(nil)
 
 type Handler struct {
-	opts Options
+	Options Options
 }
 
 type Option func(*Options)
@@ -44,7 +55,11 @@ type Option func(*Options)
 type Options struct {
 	Meter           meter.Meter
 	Name            string
+<<<<<<< HEAD
 	MeterOptions    []options.Option
+=======
+	MeterOptions    []meter.Option
+>>>>>>> rem/v3
 	DisableCompress bool
 }
 
@@ -66,7 +81,11 @@ func DisableCompress(g bool) Option {
 	}
 }
 
+<<<<<<< HEAD
 func MeterOptions(opts ...options.Option) Option {
+=======
+func MeterOptions(opts ...meter.Option) Option {
+>>>>>>> rem/v3
 	return func(o *Options) {
 		o.MeterOptions = append(o.MeterOptions, opts...)
 	}
@@ -82,7 +101,7 @@ func NewOptions(opts ...Option) Options {
 
 func NewHandler(opts ...Option) *Handler {
 	options := NewOptions(opts...)
-	return &Handler{opts: options}
+	return &Handler{Options: options}
 }
 
 func (h *Handler) Metrics(ctx context.Context, req *codecpb.Frame, rsp *codecpb.Frame) error {
@@ -97,7 +116,11 @@ func (h *Handler) Metrics(ctx context.Context, req *codecpb.Frame, rsp *codecpb.
 
 	w := io.Writer(buf)
 
+<<<<<<< HEAD
 	if md, ok := metadata.FromIncomingContext(ctx); gzipAccepted(md) && ok && !h.opts.DisableCompress {
+=======
+	if md, ok := metadata.FromOutgoingContext(ctx); gzipAccepted(md) && ok && !h.Options.DisableCompress {
+>>>>>>> rem/v3
 		omd, _ := metadata.FromOutgoingContext(ctx)
 		omd.Set(contentEncodingHeader, "gzip")
 		gz := gzipPool.Get().(*gzip.Writer)
@@ -110,8 +133,13 @@ func (h *Handler) Metrics(ctx context.Context, req *codecpb.Frame, rsp *codecpb.
 		gz.Flush()
 	}
 
+<<<<<<< HEAD
 	if err := h.opts.Meter.Write(w, h.opts.MeterOptions...); err != nil {
 		log.Error(ctx, "http/meter: write failed", err)
+=======
+	if err := h.Options.Meter.Write(w, h.Options.MeterOptions...); err != nil {
+		log.Error(ctx, "http/meter write failed", err)
+>>>>>>> rem/v3
 		return nil
 	}
 

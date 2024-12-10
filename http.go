@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"go.unistack.org/micro/v4/codec"
@@ -25,13 +26,20 @@ import (
 var _ server.Server = (*Server)(nil)
 
 type Server struct {
+<<<<<<< HEAD
 	hd           interface{}
+=======
+	hd           server.Handler
+>>>>>>> rem/v3
 	rsvc         *register.Service
 	handlers     map[string]interface{}
 	exit         chan chan error
 	errorHandler func(context.Context, interface{}, http.ResponseWriter, *http.Request, error, int)
 	pathHandlers *rhttp.Trie
 	opts         server.Options
+	stateLive    *atomic.Uint32
+	stateReady   *atomic.Uint32
+	stateHealth  *atomic.Uint32
 	registerRPC  bool
 	sync.RWMutex
 	registered bool
@@ -58,7 +66,11 @@ func (h *Server) Options() server.Options {
 	return opts
 }
 
+<<<<<<< HEAD
 func (h *Server) Init(opts ...options.Option) error {
+=======
+func (h *Server) Init(opts ...server.Option) error {
+>>>>>>> rem/v3
 	if len(opts) == 0 && h.init {
 		return nil
 	}
@@ -111,6 +123,10 @@ func (h *Server) Init(opts ...options.Option) error {
 		h.RUnlock()
 		return err
 	}
+<<<<<<< HEAD
+=======
+
+>>>>>>> rem/v3
 	h.RUnlock()
 
 	h.Lock()
@@ -120,6 +136,7 @@ func (h *Server) Init(opts ...options.Option) error {
 	return nil
 }
 
+<<<<<<< HEAD
 func (h *Server) Handle(handler interface{}, opts ...options.Option) error {
 	options := server.NewHandleOptions(opts...)
 	var endpointMetadata []EndpointMetadata
@@ -128,6 +145,9 @@ func (h *Server) Handle(handler interface{}, opts ...options.Option) error {
 		endpointMetadata = v
 	}
 
+=======
+func (h *Server) Handle(handler server.Handler) error {
+>>>>>>> rem/v3
 	// passed unknown handler
 	hdlr, ok := handler.(*httpHandler)
 	if !ok {
@@ -153,8 +173,13 @@ func (h *Server) Handle(handler interface{}, opts ...options.Option) error {
 	return nil
 }
 
+<<<<<<< HEAD
 func (h *Server) newHTTPHandler(handler interface{}, opts ...options.Option) *httpHandler {
 	options := server.NewHandleOptions(opts...)
+=======
+func (h *Server) NewHandler(handler interface{}, opts ...server.HandlerOption) server.Handler {
+	options := server.NewHandlerOptions(opts...)
+>>>>>>> rem/v3
 
 	eps := make([]*register.Endpoint, 0, len(options.Metadata))
 	for name, metadata := range options.Metadata {
@@ -185,6 +210,11 @@ func (h *Server) newHTTPHandler(handler interface{}, opts ...options.Option) *ht
 		}
 	*/
 
+	registerCORS := false
+	if v, ok := options.Context.Value(registerCORSHandlerKey{}).(bool); ok && v {
+		registerCORS = true
+	}
+
 	for hn, md := range options.Metadata {
 		var method reflect.Method
 		mname := hn[strings.Index(hn, ".")+1:]
@@ -204,7 +234,11 @@ func (h *Server) newHTTPHandler(handler interface{}, opts ...options.Option) *ht
 
 		mtype, err := prepareEndpoint(method)
 		if err != nil && h.opts.Logger.V(logger.ErrorLevel) {
+<<<<<<< HEAD
 			h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("%v", err))
+=======
+			h.opts.Logger.Error(h.opts.Context, "endpoint error", err)
+>>>>>>> rem/v3
 			continue
 		} else if mtype == nil {
 			h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("nil mtype for %s", mname))
@@ -217,6 +251,7 @@ func (h *Server) newHTTPHandler(handler interface{}, opts ...options.Option) *ht
 		pth := &patHandler{mtype: mtype, name: name, rcvr: rcvr}
 		hdlr.name = name
 
+<<<<<<< HEAD
 		if err := hdlr.handlers.Insert([]string{md["Method"]}, md["Path"], pth); err != nil {
 			h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("cant add handler for %s %s", md["Method"][0], md["Path"][0]))
 		}
@@ -224,6 +259,24 @@ func (h *Server) newHTTPHandler(handler interface{}, opts ...options.Option) *ht
 		if h.registerRPC {
 			h.opts.Logger.Info(h.opts.Context, fmt.Sprintf("register rpc handler for http.MethodPost %s /%s", hn, hn))
 			if err := hdlr.handlers.Insert([]string{http.MethodPost}, "/"+hn, pth); err != nil {
+=======
+		methods := []string{md["Method"]}
+		if registerCORS {
+			methods = append(methods, http.MethodOptions)
+		}
+
+		if err := hdlr.handlers.Insert(methods, md["Path"], pth); err != nil {
+			h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("cant add handler for %v %s", methods, md["Path"]))
+		}
+
+		if h.registerRPC {
+			methods := []string{http.MethodPost}
+			if registerCORS {
+				methods = append(methods, http.MethodOptions)
+			}
+
+			if err := hdlr.handlers.Insert(methods, "/"+hn, pth); err != nil {
+>>>>>>> rem/v3
 				h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("cant add rpc handler for http.MethodPost %s /%s", hn, hn))
 			}
 		}
@@ -254,7 +307,11 @@ func (h *Server) newHTTPHandler(handler interface{}, opts ...options.Option) *ht
 
 		mtype, err := prepareEndpoint(method)
 		if err != nil && h.opts.Logger.V(logger.ErrorLevel) {
+<<<<<<< HEAD
 			h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("%v", err))
+=======
+			h.opts.Logger.Error(h.opts.Context, "prepare endpoint error", err)
+>>>>>>> rem/v3
 			continue
 		} else if mtype == nil {
 			h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("nil mtype for %s", mname))
@@ -267,13 +324,32 @@ func (h *Server) newHTTPHandler(handler interface{}, opts ...options.Option) *ht
 		pth := &patHandler{mtype: mtype, name: name, rcvr: rcvr}
 		hdlr.name = name
 
+<<<<<<< HEAD
 		if err := hdlr.handlers.Insert([]string{md.Method}, md.Path, pth); err != nil {
+=======
+		methods := []string{md.Method}
+		if registerCORS {
+			methods = append(methods, http.MethodOptions)
+		}
+
+		if err := hdlr.handlers.Insert(methods, md.Path, pth); err != nil {
+>>>>>>> rem/v3
 			h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("cant add handler for %s %s", md.Method, md.Path))
 		}
 
 		if h.registerRPC {
+<<<<<<< HEAD
 			h.opts.Logger.Info(h.opts.Context, fmt.Sprintf("register rpc handler for http.MethodPost %s /%s", hn, hn))
 			if err := hdlr.handlers.Insert([]string{http.MethodPost}, "/"+hn, pth); err != nil {
+=======
+			methods := []string{http.MethodPost}
+			if registerCORS {
+				methods = append(methods, http.MethodOptions)
+			}
+
+			h.opts.Logger.Info(h.opts.Context, fmt.Sprintf("register rpc handler for http.MethodPost %s /%s", hn, hn))
+			if err := hdlr.handlers.Insert(methods, "/"+hn, pth); err != nil {
+>>>>>>> rem/v3
 				h.opts.Logger.Error(h.opts.Context, fmt.Sprintf("cant add rpc handler for http.MethodPost %s /%s", hn, hn))
 			}
 		}
@@ -282,6 +358,38 @@ func (h *Server) newHTTPHandler(handler interface{}, opts ...options.Option) *ht
 	return hdlr
 }
 
+<<<<<<< HEAD
+=======
+func (h *Server) NewSubscriber(topic string, handler interface{}, opts ...server.SubscriberOption) server.Subscriber {
+	return newSubscriber(topic, handler, opts...)
+}
+
+func (h *Server) Subscribe(sb server.Subscriber) error {
+	sub, ok := sb.(*httpSubscriber)
+	if !ok {
+		return fmt.Errorf("invalid subscriber: expected *httpSubscriber")
+	}
+	if len(sub.handlers) == 0 {
+		return fmt.Errorf("invalid subscriber: no handler functions")
+	}
+
+	if err := server.ValidateSubscriber(sb); err != nil {
+		return err
+	}
+
+	h.RLock()
+	_, ok = h.subscribers[sub]
+	h.RUnlock()
+	if ok {
+		return fmt.Errorf("subscriber %v already exists", h)
+	}
+	h.Lock()
+	h.subscribers[sub] = nil
+	h.Unlock()
+	return nil
+}
+
+>>>>>>> rem/v3
 func (h *Server) Register() error {
 	var eps []*register.Endpoint
 	h.RLock()
@@ -332,10 +440,46 @@ func (h *Server) Register() error {
 	}
 
 	h.Lock()
+<<<<<<< HEAD
+=======
+
+>>>>>>> rem/v3
 	h.registered = true
 	h.rsvc = service
 	h.Unlock()
 
+<<<<<<< HEAD
+=======
+	return nil
+}
+
+func (h *Server) subscribe() error {
+	config := h.opts
+
+	for sb := range h.subscribers {
+		handler := h.createSubHandler(sb, config)
+		var opts []broker.SubscribeOption
+		if queue := sb.Options().Queue; len(queue) > 0 {
+			opts = append(opts, broker.SubscribeGroup(queue))
+		}
+
+		subCtx := config.Context
+		if cx := sb.Options().Context; cx != nil {
+			subCtx = cx
+		}
+		opts = append(opts, broker.SubscribeContext(subCtx))
+		opts = append(opts, broker.SubscribeAutoAck(sb.Options().AutoAck))
+		opts = append(opts, broker.SubscribeBodyOnly(sb.Options().BodyOnly))
+
+		sub, err := config.Broker.Subscribe(subCtx, sb.Topic(), handler, opts...)
+		if err != nil {
+			h.Unlock()
+			return err
+		}
+		h.subscribers[sb] = []broker.Subscriber{sub}
+	}
+
+>>>>>>> rem/v3
 	return nil
 }
 
@@ -350,7 +494,11 @@ func (h *Server) Deregister() error {
 	}
 
 	if config.Logger.V(logger.InfoLevel) {
+<<<<<<< HEAD
 		config.Logger.Info(config.Context, fmt.Sprintf("Deregistering node: %s", service.Nodes[0].ID))
+=======
+		config.Logger.Info(config.Context, "Deregistering node: "+service.Nodes[0].ID)
+>>>>>>> rem/v3
 	}
 
 	if err := server.DefaultDeregisterFunc(service, config); err != nil {
@@ -366,6 +514,26 @@ func (h *Server) Deregister() error {
 	}
 
 	h.registered = false
+<<<<<<< HEAD
+=======
+
+	subCtx := h.opts.Context
+	for sb, subs := range h.subscribers {
+		if cx := sb.Options().Context; cx != nil {
+			subCtx = cx
+		}
+
+		for _, sub := range subs {
+			config.Logger.Info(config.Context, "Unsubscribing from topic: "+sub.Topic())
+			if err := sub.Unsubscribe(subCtx); err != nil {
+				h.Unlock()
+				config.Logger.Error(config.Context, fmt.Sprintf("failed to unsubscribe topic: %s, error", sb.Topic()), err)
+				return err
+			}
+		}
+		h.subscribers[sb] = nil
+	}
+>>>>>>> rem/v3
 	h.Unlock()
 	return nil
 }
@@ -400,7 +568,11 @@ func (h *Server) Start() error {
 	}
 
 	if config.Logger.V(logger.InfoLevel) {
+<<<<<<< HEAD
 		config.Logger.Info(config.Context, fmt.Sprintf("Listening on %s", ts.Addr().String()))
+=======
+		config.Logger.Info(config.Context, "Listening on "+ts.Addr().String())
+>>>>>>> rem/v3
 	}
 
 	h.Lock()
@@ -440,12 +612,20 @@ func (h *Server) Start() error {
 
 	if err := config.RegisterCheck(h.opts.Context); err != nil {
 		if config.Logger.V(logger.ErrorLevel) {
+<<<<<<< HEAD
 			config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s register check error: %s", config.Name, config.ID, err))
+=======
+			config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s register check error", config.Name, config.ID), err)
+>>>>>>> rem/v3
 		}
 	} else {
 		if err = h.Register(); err != nil {
 			return err
 		}
+	}
+
+	if err := h.subscribe(); err != nil {
+		return err
 	}
 
 	fn := handler
@@ -467,9 +647,18 @@ func (h *Server) Start() error {
 	}
 
 	go func() {
+<<<<<<< HEAD
 		if cerr := hs.Serve(ts); cerr != nil && !errors.Is(cerr, net.ErrClosed) {
 			h.opts.Logger.Error(h.opts.Context, cerr.Error())
 		}
+=======
+		if cerr := hs.Serve(ts); cerr != nil && !errors.Is(cerr, http.ErrServerClosed) {
+			h.opts.Logger.Error(h.opts.Context, "serve error", cerr)
+		}
+		h.stateLive.Store(0)
+		h.stateReady.Store(0)
+		h.stateHealth.Store(0)
+>>>>>>> rem/v3
 	}()
 
 	go func() {
@@ -496,28 +685,48 @@ func (h *Server) Start() error {
 				// nolint: nestif
 				if rerr != nil && registered {
 					if config.Logger.V(logger.ErrorLevel) {
+<<<<<<< HEAD
 						config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s register check error: %s, deregister it", config.Name, config.ID, rerr))
+=======
+						config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s register check error, deregister it", config.Name, config.ID), rerr)
+>>>>>>> rem/v3
 					}
 					// deregister self in case of error
 					if err := h.Deregister(); err != nil {
 						if config.Logger.V(logger.ErrorLevel) {
+<<<<<<< HEAD
 							config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s deregister error: %s", config.Name, config.ID, err))
+=======
+							config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s deregister error", config.Name, config.ID), err)
+>>>>>>> rem/v3
 						}
 					}
 				} else if rerr != nil && !registered {
 					if config.Logger.V(logger.ErrorLevel) {
+<<<<<<< HEAD
 						config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s register check error: %s", config.Name, config.ID, rerr))
+=======
+						config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s register check error", config.Name, config.ID), rerr)
+>>>>>>> rem/v3
 					}
 					continue
 				}
 				if err := h.Register(); err != nil {
 					if config.Logger.V(logger.ErrorLevel) {
+<<<<<<< HEAD
 						config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s register error: %s", config.Name, config.ID, err))
+=======
+						config.Logger.Error(config.Context, fmt.Sprintf("Server %s-%s register error", config.Name, config.ID), err)
+>>>>>>> rem/v3
 					}
 				}
 
 				if err := h.Register(); err != nil {
+<<<<<<< HEAD
 					config.Logger.Error(config.Context, fmt.Sprintf("Server register error: %s", err))
+=======
+					config.Logger.Error(config.Context, "Server register error", err)
+>>>>>>> rem/v3
 				}
 			// wait for exit
 			case ch = <-h.exit:
@@ -527,6 +736,7 @@ func (h *Server) Start() error {
 
 		// deregister
 		if err := h.Deregister(); err != nil {
+<<<<<<< HEAD
 			config.Logger.Error(config.Context, fmt.Sprintf("Server deregister error: %s", err))
 		}
 
@@ -538,8 +748,29 @@ func (h *Server) Start() error {
 			err = hs.Close()
 		}
 
+=======
+			config.Logger.Error(config.Context, "Server deregister error", err)
+		}
+
+		if err := config.Broker.Disconnect(config.Context); err != nil {
+			config.Logger.Error(config.Context, "Broker disconnect error", err)
+		}
+
+		ctx, cancel := context.WithTimeout(context.Background(), h.opts.GracefulTimeout)
+		defer cancel()
+
+		err := hs.Shutdown(ctx)
+		if err != nil {
+			err = hs.Close()
+		}
+
+>>>>>>> rem/v3
 		ch <- err
 	}()
+
+	h.stateLive.Store(1)
+	h.stateReady.Store(1)
+	h.stateHealth.Store(1)
 
 	return nil
 }
@@ -558,13 +789,35 @@ func (h *Server) Name() string {
 	return h.opts.Name
 }
 
+<<<<<<< HEAD
 func NewServer(opts ...options.Option) *Server {
+=======
+func (h *Server) Live() bool {
+	return h.stateLive.Load() == 1
+}
+
+func (h *Server) Ready() bool {
+	return h.stateReady.Load() == 1
+}
+
+func (h *Server) Health() bool {
+	return h.stateHealth.Load() == 1
+}
+
+func NewServer(opts ...server.Option) *Server {
+>>>>>>> rem/v3
 	options := server.NewOptions(opts...)
 	eh := DefaultErrorHandler
 	if v, ok := options.Context.Value(errorHandlerKey{}).(errorHandler); ok && v != nil {
 		eh = v
 	}
 	return &Server{
+<<<<<<< HEAD
+=======
+		stateLive:    &atomic.Uint32{},
+		stateReady:   &atomic.Uint32{},
+		stateHealth:  &atomic.Uint32{},
+>>>>>>> rem/v3
 		opts:         options,
 		exit:         make(chan chan error),
 		errorHandler: eh,

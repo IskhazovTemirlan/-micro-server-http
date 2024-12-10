@@ -6,9 +6,13 @@ import (
 	"io"
 	"net/http"
 	"reflect"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
+	"time"
 
+<<<<<<< HEAD
 	"go.unistack.org/micro/v4/errors"
 	"go.unistack.org/micro/v4/logger"
 	"go.unistack.org/micro/v4/metadata"
@@ -16,13 +20,30 @@ import (
 	"go.unistack.org/micro/v4/server"
 	rhttp "go.unistack.org/micro/v4/util/http"
 	rflutil "go.unistack.org/micro/v4/util/reflect"
+=======
+	"go.unistack.org/micro/v3/errors"
+	"go.unistack.org/micro/v3/logger"
+	"go.unistack.org/micro/v3/metadata"
+	"go.unistack.org/micro/v3/meter"
+	"go.unistack.org/micro/v3/options"
+	"go.unistack.org/micro/v3/register"
+	"go.unistack.org/micro/v3/semconv"
+	"go.unistack.org/micro/v3/server"
+	"go.unistack.org/micro/v3/tracer"
+	rhttp "go.unistack.org/micro/v3/util/http"
+	rflutil "go.unistack.org/micro/v3/util/reflect"
+>>>>>>> rem/v3
 )
 
 var (
 	DefaultErrorHandler = func(ctx context.Context, s interface{}, w http.ResponseWriter, r *http.Request, err error, status int) {
 		w.WriteHeader(status)
 		if _, cerr := w.Write([]byte(err.Error())); cerr != nil {
+<<<<<<< HEAD
 			logger.DefaultLogger.Error(ctx, fmt.Sprintf("write failed: %v", cerr))
+=======
+			logger.DefaultLogger.Error(ctx, "write error", cerr)
+>>>>>>> rem/v3
 		}
 	}
 	DefaultContentType = "application/json"
@@ -109,14 +130,22 @@ func (h *Server) HTTPHandlerFunc(handler interface{}) (http.HandlerFunc, error) 
 			md = metadata.New(len(r.Header) + 8)
 		}
 		for k, v := range r.Header {
+<<<<<<< HEAD
 			md[k] = v[0]
+=======
+			md[k] = strings.Join(v, ", ")
+>>>>>>> rem/v3
 		}
 		md["RemoteAddr"] = r.RemoteAddr
 		md["Method"] = r.Method
 		md["URL"] = r.URL.String()
 		md["Proto"] = r.Proto
 		md["Content-Length"] = fmt.Sprintf("%d", r.ContentLength)
+<<<<<<< HEAD
 		md["Transfer-Encoding"] = r.TransferEncoding[0]
+=======
+		md["Transfer-Encoding"] = strings.Join(r.TransferEncoding, ",")
+>>>>>>> rem/v3
 		md["Host"] = r.Host
 		md["RequestURI"] = r.RequestURI
 		if r.TLS != nil {
@@ -192,8 +221,12 @@ func (h *Server) HTTPHandlerFunc(handler interface{}) (http.HandlerFunc, error) 
 
 		cf, err := h.newCodec(ct)
 		if err != nil {
+<<<<<<< HEAD
 			w.WriteHeader(http.StatusBadRequest)
 			_, _ = w.Write([]byte(err.Error()))
+=======
+			w.WriteHeader(http.StatusUnsupportedMediaType)
+>>>>>>> rem/v3
 			return
 		}
 
@@ -263,17 +296,32 @@ func (h *Server) HTTPHandlerFunc(handler interface{}) (http.HandlerFunc, error) 
 			}
 			if nmd, ok := metadata.FromOutgoingContext(fctx); ok {
 				for k, v := range nmd {
+<<<<<<< HEAD
 					md[k] = v
 				}
 			}
+=======
+					md.Set(k, v)
+				}
+			}
+			metadata.SetOutgoingContext(ctx, md)
+>>>>>>> rem/v3
 
 			return err
 		}
 
 		// wrap the handler func
+<<<<<<< HEAD
 		// for i := len(handler.sopts.Hooks); i > 0; i-- {
 		//	fn = handler.sopts.Hooks[i-1](fn)
 		// }
+=======
+		h.opts.Hooks.EachNext(func(hook options.Hook) {
+			if h, ok := hook.(server.HookHandler); ok {
+				fn = h(fn)
+			}
+		})
+>>>>>>> rem/v3
 
 		if ct == "application/x-www-form-urlencoded" {
 			cf, err = h.newCodec(DefaultContentType)
@@ -290,17 +338,31 @@ func (h *Server) HTTPHandlerFunc(handler interface{}) (http.HandlerFunc, error) 
 		w.Header().Set(metadata.HeaderContentType, ct)
 		if md, ok := metadata.FromOutgoingContext(ctx); ok {
 			for k, v := range md {
+<<<<<<< HEAD
 				w.Header()[k] = []string{v}
+=======
+				w.Header().Set(k, v)
+>>>>>>> rem/v3
 			}
 		}
 		if md := getRspHeader(ctx); md != nil {
 			for k, v := range md {
+<<<<<<< HEAD
 				w.Header()[k] = v
+=======
+				for _, vv := range v {
+					w.Header().Add(k, vv)
+				}
+>>>>>>> rem/v3
 			}
 		}
 		if nct := w.Header().Get(metadata.HeaderContentType); nct != ct {
 			if cf, err = h.newCodec(nct); err != nil {
+<<<<<<< HEAD
 				h.errorHandler(ctx, nil, w, r, err, http.StatusBadRequest)
+=======
+				h.errorHandler(ctx, nil, w, r, err, http.StatusInternalServerError)
+>>>>>>> rem/v3
 				return
 			}
 		}
@@ -321,7 +383,11 @@ func (h *Server) HTTPHandlerFunc(handler interface{}) (http.HandlerFunc, error) 
 		}
 
 		if err != nil && handler.sopts.Logger.V(logger.ErrorLevel) {
+<<<<<<< HEAD
 			handler.sopts.Logger.Error(handler.sopts.Context, fmt.Sprintf("handler err: %v", err))
+=======
+			handler.sopts.Logger.Error(handler.sopts.Context, "handler error", err)
+>>>>>>> rem/v3
 			return
 		}
 
@@ -331,7 +397,11 @@ func (h *Server) HTTPHandlerFunc(handler interface{}) (http.HandlerFunc, error) 
 		w.WriteHeader(scode)
 
 		if _, cerr := w.Write(buf); cerr != nil {
+<<<<<<< HEAD
 			handler.sopts.Logger.Error(ctx, fmt.Sprintf("write failed: %v", cerr))
+=======
+			handler.sopts.Logger.Error(ctx, "write failed", cerr)
+>>>>>>> rem/v3
 		}
 	}, nil
 }
@@ -342,8 +412,11 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		ct = htype
 	}
 
+	ts := time.Now()
+
 	ctx := context.WithValue(r.Context(), rspCodeKey{}, &rspCodeVal{})
 	ctx = context.WithValue(ctx, rspHeaderKey{}, &rspHeaderVal{})
+
 	md, ok := metadata.FromIncomingContext(ctx)
 	if !ok {
 		md = metadata.New(len(r.Header) + 8)
@@ -360,13 +433,23 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	md["Method"] = r.Method
 	md["URL"] = r.URL.String()
 	md["Proto"] = r.Proto
+<<<<<<< HEAD
 	md["Content-Length"] = fmt.Sprintf("%d", r.ContentLength)
 	if len(r.TransferEncoding) > 0 {
 		md["Transfer-Encoding"] = r.TransferEncoding[0]
+=======
+	md["ContentLength"] = fmt.Sprintf("%d", r.ContentLength)
+	if len(r.TransferEncoding) > 0 {
+		md["TransferEncoding"] = strings.Join(r.TransferEncoding, ",")
+>>>>>>> rem/v3
 	}
 	md["Host"] = r.Host
 	md["RequestURI"] = r.RequestURI
 	ctx = metadata.NewIncomingContext(ctx, md)
+<<<<<<< HEAD
+=======
+	ctx = metadata.NewOutgoingContext(ctx, metadata.New(0))
+>>>>>>> rem/v3
 
 	path := r.URL.Path
 	if !strings.HasPrefix(path, "/") {
@@ -418,20 +501,125 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	var sp tracer.Span
 	if !match && h.hd != nil {
+<<<<<<< HEAD
 		if hdlr, ok := h.hd.(http.Handler); ok {
 			hdlr.ServeHTTP(w, r)
+=======
+		if hdlr, ok := h.hd.Handler().(http.Handler); ok {
+			endpointName := fmt.Sprintf("%s.%s", hldr.name, hldr.mtype.method.Name)
+			if !slices.Contains(tracer.DefaultSkipEndpoints, endpointName) {
+				ctx, sp = h.opts.Tracer.Start(ctx, "rpc-server",
+					tracer.WithSpanKind(tracer.SpanKindServer),
+					tracer.WithSpanLabels(
+						"endpoint", endpointName,
+					),
+				)
+				defer func() {
+					n := GetRspCode(ctx)
+					if s, _ := sp.Status(); s != tracer.SpanStatusError && n > 399 {
+						sp.SetStatus(tracer.SpanStatusError, http.StatusText(n))
+					}
+					sp.Finish()
+				}()
+			}
+
+			if !slices.Contains(meter.DefaultSkipEndpoints, endpointName) {
+				h.opts.Meter.Counter(semconv.ServerRequestInflight, "endpoint", endpointName, "server", "http").Inc()
+
+				defer func() {
+					n := GetRspCode(ctx)
+					if n > 399 {
+						h.opts.Meter.Counter(semconv.ServerRequestTotal, "endpoint", endpointName, "server", "http", "status", "success", "code", strconv.Itoa(n)).Inc()
+					} else {
+						h.opts.Meter.Counter(semconv.ServerRequestTotal, "endpoint", endpointName, "server", "http", "status", "failure", "code", strconv.Itoa(n)).Inc()
+					}
+					te := time.Since(ts)
+					h.opts.Meter.Summary(semconv.ServerRequestLatencyMicroseconds, "endpoint", endpointName, "server", "http").Update(te.Seconds())
+					h.opts.Meter.Histogram(semconv.ServerRequestDurationSeconds, "endpoint", endpointName, "server", "http").Update(te.Seconds())
+					h.opts.Meter.Counter(semconv.ServerRequestInflight, "endpoint", endpointName, "server", "http").Dec()
+				}()
+			}
+
+			hdlr.ServeHTTP(w, r.WithContext(ctx))
+>>>>>>> rem/v3
 			return
 		}
 	} else if !match {
 		// check for http.HandlerFunc handlers
+<<<<<<< HEAD
 		if ph, _, err := h.pathHandlers.Search(r.Method, r.URL.Path); err == nil {
 			ph.(http.HandlerFunc)(w, r)
+=======
+		if !slices.Contains(tracer.DefaultSkipEndpoints, r.URL.Path) {
+			ctx, sp = h.opts.Tracer.Start(ctx, "rpc-server",
+				tracer.WithSpanKind(tracer.SpanKindServer),
+				tracer.WithSpanLabels(
+					"endpoint", r.URL.Path,
+					"server", "http",
+				),
+			)
+
+			defer func() {
+				if n := GetRspCode(ctx); n > 399 {
+					sp.SetStatus(tracer.SpanStatusError, http.StatusText(n))
+				} else {
+					sp.SetStatus(tracer.SpanStatusError, http.StatusText(http.StatusNotFound))
+				}
+				sp.Finish()
+			}()
+		}
+		if ph, _, err := h.pathHandlers.Search(r.Method, r.URL.Path); err == nil {
+			ph.(http.HandlerFunc)(w, r.WithContext(ctx))
+>>>>>>> rem/v3
 			return
 		}
 		h.errorHandler(ctx, nil, w, r, fmt.Errorf("not matching route found"), http.StatusNotFound)
 		return
 	}
+
+	endpointName := fmt.Sprintf("%s.%s", hldr.name, hldr.mtype.method.Name)
+
+	topts := []tracer.SpanOption{
+		tracer.WithSpanKind(tracer.SpanKindServer),
+		tracer.WithSpanLabels(
+			"endpoint", endpointName,
+			"server", "http",
+		),
+	}
+
+	if slices.Contains(tracer.DefaultSkipEndpoints, endpointName) {
+		topts = append(topts, tracer.WithSpanRecord(false))
+	}
+
+	ctx, sp = h.opts.Tracer.Start(ctx, "rpc-server", topts...)
+
+	if !slices.Contains(meter.DefaultSkipEndpoints, handler.name) {
+		defer func() {
+			te := time.Since(ts)
+			h.opts.Meter.Summary(semconv.ServerRequestLatencyMicroseconds, "endpoint", handler.name, "server", "http").Update(te.Seconds())
+			h.opts.Meter.Histogram(semconv.ServerRequestDurationSeconds, "endpoint", handler.name, "server", "http").Update(te.Seconds())
+			h.opts.Meter.Counter(semconv.ServerRequestInflight, "endpoint", handler.name, "server", "http").Dec()
+
+			n := GetRspCode(ctx)
+			if n > 399 {
+				h.opts.Meter.Counter(semconv.ServerRequestTotal, "endpoint", handler.name, "server", "http", "status", "failure", "code", strconv.Itoa(n)).Inc()
+			} else {
+				h.opts.Meter.Counter(semconv.ServerRequestTotal, "endpoint", handler.name, "server", "http", "status", "success", "code", strconv.Itoa(n)).Inc()
+			}
+		}()
+	}
+
+	defer func() {
+		n := GetRspCode(ctx)
+		if n > 399 {
+			if s, _ := sp.Status(); s != tracer.SpanStatusError {
+				sp.SetStatus(tracer.SpanStatusError, http.StatusText(n))
+			}
+		}
+		sp.Finish()
+	}()
 
 	// get fields from url values
 	if len(r.URL.RawQuery) > 0 {
@@ -527,13 +715,25 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
+		if err != nil && sp != nil {
+			sp.SetStatus(tracer.SpanStatusError, err.Error())
+		}
+
 		return err
 	}
 
+<<<<<<< HEAD
 	// wrap the handler func
 	// for i := len(handler.sopts.HdlrWrappers); i > 0; i-- {
 	//	fn = handler.sopts.HdlrWrappers[i-1](fn)
 	// }
+=======
+	h.opts.Hooks.EachNext(func(hook options.Hook) {
+		if h, ok := hook.(server.HookHandler); ok {
+			fn = h(fn)
+		}
+	})
+>>>>>>> rem/v3
 
 	if ct == "application/x-www-form-urlencoded" {
 		cf, err = h.newCodec(DefaultContentType)
@@ -562,7 +762,7 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if nct := w.Header().Get(metadata.HeaderContentType); nct != ct {
 		if cf, err = h.newCodec(nct); err != nil {
-			h.errorHandler(ctx, nil, w, r, err, http.StatusBadRequest)
+			h.errorHandler(ctx, nil, w, r, err, http.StatusInternalServerError)
 			return
 		}
 	}
@@ -582,17 +782,31 @@ func (h *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		buf, err = cf.Marshal(replyv.Interface())
 	}
 
+<<<<<<< HEAD
 	if err != nil && handler.sopts.Logger.V(logger.ErrorLevel) {
 		handler.sopts.Logger.Error(handler.sopts.Context, fmt.Sprintf("handler err: %v", err))
 		return
 	}
 
 	if nscode := GetRspCode(ctx); nscode != 0 {
+=======
+	if err != nil {
+		if handler.sopts.Logger.V(logger.ErrorLevel) {
+			handler.sopts.Logger.Error(handler.sopts.Context, "handler error", err)
+		}
+		scode = http.StatusInternalServerError
+	} else if nscode := GetRspCode(ctx); nscode != 0 {
+>>>>>>> rem/v3
 		scode = nscode
 	}
+
 	w.WriteHeader(scode)
 
 	if _, cerr := w.Write(buf); cerr != nil {
+<<<<<<< HEAD
 		handler.sopts.Logger.Error(ctx, fmt.Sprintf("write failed: %v", cerr))
+=======
+		handler.sopts.Logger.Error(ctx, "respoonse write error", cerr)
+>>>>>>> rem/v3
 	}
 }

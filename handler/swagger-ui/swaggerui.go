@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 package swaggerui // import "go.unistack.org/micro-server-http/v4/handler/swagger-ui"
+=======
+package swaggerui_handler
+>>>>>>> rem/v3
 
 import (
 	"embed"

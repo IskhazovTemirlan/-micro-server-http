@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 package swaggerui
+=======
+package swaggerui_handler
+>>>>>>> rem/v3
 
 import (
 	"net/http"

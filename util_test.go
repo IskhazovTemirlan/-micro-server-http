@@ -3,9 +3,6 @@ package http
 import (
 	"bytes"
 	"context"
-	"fmt"
-	"go.unistack.org/micro/v3/options"
-	"go.unistack.org/micro/v3/server"
 	"net/http"
 	"strings"
 	"testing"
@@ -100,42 +97,4 @@ func TestFillrequest(t *testing.T) {
 	if req.Token != "zzz" {
 		t.Fatalf("FillRequest error: %#+v", req)
 	}
-}
-
-func Test_Hook(t *testing.T) {
-	opts := server.Options{}
-
-	var fn server.HandlerFunc = func(fctx context.Context, req server.Request, rsp interface{}) (err error) {
-		fmt.Println("1")
-		return nil
-	}
-
-	var fn2 server.HandlerWrapper = func(server.HandlerFunc) server.HandlerFunc {
-		return func(ctx context.Context, req server.Request, rsp interface{}) error {
-			fmt.Println("2")
-			return nil
-		}
-	}
-	var fn3 server.HandlerWrapper = func(server.HandlerFunc) server.HandlerFunc {
-		return func(ctx context.Context, req server.Request, rsp interface{}) error {
-			fmt.Println("3")
-			return nil
-		}
-	}
-	var fn4 server.HandlerWrapper = func(server.HandlerFunc) server.HandlerFunc {
-		return func(ctx context.Context, req server.Request, rsp interface{}) error {
-			fmt.Println("4")
-			return nil
-		}
-	}
-
-	opts.Hooks = append(opts.Hooks, fn2, fn3, fn4)
-
-	opts.Hooks.EachNext(func(hook options.Hook) {
-		if h, ok := hook.(server.HandlerWrapper); ok {
-			fn = h(fn)
-		}
-	})
-
-	fn(nil, nil, nil)
 }

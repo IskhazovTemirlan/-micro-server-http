@@ -5,7 +5,7 @@ import (
 	"net/http"
 
 	yamlcodec "go.unistack.org/micro-codec-yaml/v3"
-	rutil "go.unistack.org/micro/v3/util/reflect"
+	rutil "go.unistack.org/micro/v4/util/reflect"
 )
 
 // Handler append to generated swagger data from dst map[string]interface{}

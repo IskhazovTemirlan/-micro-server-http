@@ -4,7 +4,7 @@ go 1.23.0
 
 require (
 	go.unistack.org/micro-client-http/v4 v4.1.0
-	go.unistack.org/micro-codec-yaml/v4 v4.0.0
+	go.unistack.org/micro-codec-yaml/v4 v4.1.0
 	go.unistack.org/micro-proto/v4 v4.1.0
 	go.unistack.org/micro/v4 v4.1.2
 	golang.org/x/net v0.35.0
@@ -21,7 +21,5 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20250227231956-55c901821b1e // indirect
 	google.golang.org/grpc v1.70.0 // indirect
 	google.golang.org/protobuf v1.36.5 // indirect
-	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
-	sigs.k8s.io/yaml v1.4.0 // indirect
 )

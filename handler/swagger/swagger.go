@@ -4,7 +4,7 @@ import (
 	"io/fs"
 	"net/http"
 
-	yamlcodec "go.unistack.org/micro-codec-yaml/v3"
+	yamlcodec "go.unistack.org/micro-codec-yaml/v4"
 	rutil "go.unistack.org/micro/v4/util/reflect"
 )
 
